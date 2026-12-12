@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.22";
+const APP_VERSION = "v7.24";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -419,7 +419,7 @@ const STRETCH_ITEMS = [
 ];
 
 // v7.21: 種目ごとの「やり方」の絵(img/ex/ に置いたファイル)。名前が一致する種目に表示する。
-const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise"};
+const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise"};
 function exerciseImgHtml_(name, style) {
   const f = EXERCISE_IMAGES[name];
   return f ? `<img src="img/ex/${f}.webp" alt="${esc(name)}のやり方" loading="lazy" style="display:block;width:100%;max-width:340px;margin:0 auto 8px;border-radius:10px;background:#fff;${style || ""}">` : "";
@@ -456,6 +456,13 @@ const EXERCISE_HOW_DEFAULTS = {
   "スミスベントオーバーロー": { part: "背中", how: "【セット】バーを握り、膝を軽く曲げて上体を前に倒す。背中はまっすぐ保つ。\n【動き】バーをお腹に向けて引き、肩甲骨を寄せる。ゆっくり戻す。\n【コツ】背中を保つことを最優先に、軽めから。目安は10回×3セット。\n【NG】背中が丸まる/反動で上体を起こす。\n【注意】腰に違和感が出たら中止。" },
   "スミスルーマニアンデッドリフト": { part: "脚", how: "【セット】バーを太ももの前で持って立つ。膝は軽く曲げる。\n【動き】背中を丸めずに、お尻を後ろへ引いてバーを脚に沿わせて下ろす。もも裏が伸びたら戻る。\n【コツ】股関節から折る。目安は10回×2〜3セット。\n【NG】背中を丸める/膝を大きく曲げてしゃがむ。\n【注意】腰に不安がある日は軽めに。" },
   "スミスカーフレイズ": { part: "脚", how: "【セット】バーを肩に乗せ、台に足の前の方を乗せて立つ。\n【動き】かかとを上下する。上で1秒止め、下では伸ばしきる。\n【コツ】目安は15回×2セット。\n【NG】膝を曲げ伸ばしする/反動を使う。" },
+  // v7.24: スミスマシン(ベンチなし)の追加分。
+  "スミススタンディングショルダープレス": { part: "肩", how: "【セット】バーを鎖骨の前あたりに構えて立つ。足は肩幅。\n【動き】お腹に力を入れ、顔の前を通して真上へ押し上げ、ゆっくり戻す。\n【コツ】目安は10回×2〜3セット。\n【NG】腰を反らす/膝で反動をつける。\n【注意】肩に痛みが出たら中止。安全ストッパーを必ずセットする。" },
+  "スミスランジ": { part: "脚", how: "【セット】バーを肩に乗せ、片足を大きく前に出して立つ。\n【動き】前の足に体重を乗せ、真下へ沈んで戻る。\n【コツ】目安は左右8回×2セット。上体は立てたまま。\n【NG】膝が内側に入る/前に体が流れる。\n【注意】ふらつく日は軽い重さから。終わったら必ずフックを掛け直す。" },
+  "スミスアップライトロー": { part: "肩", how: "【セット】バーを太ももの前で、肩幅くらいの握りで持って立つ。\n【動き】肘を手より高く保ちながら、胸の高さまで引き上げて戻す。\n【コツ】目安は10〜12回×2セット。\n【NG】バーを顎まで上げる/肩がすくみすぎる。\n【注意】肩に違和感が出たら軽くするか中止。" },
+  "スミスヒップスラスト": { part: "脚", how: "【セット】床に背中(肩甲骨あたり)を預けて座り、バーを腰骨の上に乗せる。膝は曲げて足は床につける。\n【動き】お尻を締めて腰を持ち上げ、上で1秒止めてゆっくり戻す。\n【コツ】目安は10回×2〜3セット。\n【NG】腰を反らして上げる/足が浮く。\n【注意】バーにパッドかタオルを巻くと痛くない。安全ストッパーを必ずセット。" },
+  "スミスシュラッグ": { part: "肩", how: "【セット】バーを太ももの前で握って立つ。\n【動き】肩をまっすぐ上へすくめて、ゆっくり下ろす。\n【コツ】目安は12回×2セット。\n【NG】首を回す/肘を曲げて引く。" },
+  "スミスデッドリフト": { part: "背中", how: "【セット】バーを足の真上に置き、肩幅で握る。胸を張って構える。\n【動き】バーを体に沿わせたまま、脚と腰で立ち上がり、同じ道で下ろす。\n【コツ】目安は8回×2〜3セット。\n【NG】背中を丸める/バーが体から離れる。\n【注意】腰に不安がある日は軽めに。安全ストッパーを必ずセット。" },
   "インクラインダンベルプレス": { part: "胸", how: "【セット】ベンチを30度前後に起こして背中をつけ、ダンベルを胸の横で構える。\n【動き】斜め上へ押し上げ、ゆっくり戻す。\n【コツ】胸の上部に効かせる。目安は10回×3セット。\n【NG】角度が急すぎる/肩がすくむ。" },
   "インクラインカール": { part: "腕", how: "【セット】ベンチを起こして背中をつけ、腕を垂らしてダンベルを持つ。\n【動き】肘の位置を動かさず、ダンベルを曲げて戻す。\n【コツ】腕がよく伸びるので軽めで十分。目安は10回×2セット。\n【NG】肘が前に出る/反動を使う。" },
   "インクラインフライ": { part: "胸", how: "【セット】ベンチを起こして背中をつけ、ダンベルを胸の上で持つ。肘は軽く曲げる。\n【動き】弧を描くように横に開き、胸が伸びたところで戻す。\n【コツ】深く下ろしすぎない。目安は10回×2セット。\n【NG】肘を伸ばしきる/深く下ろして肩を痛める。" },
@@ -5068,7 +5075,10 @@ function buildXShareTextData_(base) {
   }
   const totals = computeCalorieTotals(until);
   if (totals) {
-    lines.push(`累計収支: ${totals.balance >= 0 ? "+" : "−"}${Math.abs(totals.balance).toLocaleString()}kcal (${totals.days}日)`);
+    // v7.23: 累計の収支を脂肪1kg=7200kcalで割った「推定の脂肪の増減」を、行の最後に添える。
+    const fatKg = Math.round(totals.balance / 7200 * 10) / 10;
+    const fatStr = fatKg === 0 ? "±0.0" : (fatKg > 0 ? "+" : "−") + Math.abs(fatKg).toFixed(1);
+    lines.push(`累計収支: ${totals.balance >= 0 ? "+" : "−"}${Math.abs(totals.balance).toLocaleString()}kcal (${totals.days}日)（推定脂肪${fatStr}kg）`);
   }
 
   lines.push(hashtag);
