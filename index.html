@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.24";
+const APP_VERSION = "v7.26";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -419,7 +419,7 @@ const STRETCH_ITEMS = [
 ];
 
 // v7.21: 種目ごとの「やり方」の絵(img/ex/ に置いたファイル)。名前が一致する種目に表示する。
-const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise"};
+const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise", "チェストプレス": "chest-press", "レッグプレス": "leg-press", "レッグカール": "leg-curl", "アブドミナル": "abdominal", "ダンベルフライ": "db-fly", "ケーブルクロスオーバー": "cable-crossover", "ストレートアームプルダウン": "straight-arm-pulldown", "ハンマーカール": "hammer-curl", "ケーブルサイドレイズ": "cable-side-raise", "トライセップエクステンション": "triceps-ext", "アームカール": "arm-curl-machine", "インクラインプレス": "incline-press-machine", "ショルダープレス": "shoulder-press-machine"};
 function exerciseImgHtml_(name, style) {
   const f = EXERCISE_IMAGES[name];
   return f ? `<img src="img/ex/${f}.webp" alt="${esc(name)}のやり方" loading="lazy" style="display:block;width:100%;max-width:340px;margin:0 auto 8px;border-radius:10px;background:#fff;${style || ""}">` : "";
@@ -888,6 +888,32 @@ let stretchTimer = null; // { itemId, remaining, intervalId } | null。実行中
 let activeTab = "today"; // today | charts | meals | weight | training | stretch | calendar | settings
 let trainingSubTab = "strength"; // strength | cardio
 let selectedPart = "胸";
+// v7.25: 種目を「器具」と「姿勢」で絞り込む。選ぶと、部位に関係なく当てはまる種目が出る。
+let exFilterEquip = "", exFilterPose = "";
+const EX_EQUIPS = ["スミスマシン","ダンベル","ケーブル","ジムマシン"];
+const EX_POSES = ["ベンチ","スタンディング","インクライン"];
+const EX_DUMBBELL_ = ["サイドレイズ","リアレイズ","ダンベルフライ","ハンマーカール","インクラインカール","インクラインフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","オーバーヘッドエクステンション","ゴブレットスクワット","スプリットスクワット","シーテッドカール","コンセントレーションカール"];
+const EX_CABLE_ = ["ラットプルダウン","シーテッドロー","フェイスプル","ストレートアームプルダウン","ケーブルクロスオーバー"];
+const EX_BENCH_ = ["ダンベルフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","シーテッドカール","コンセントレーションカール","スミスショルダープレス","ダンベルショルダープレス","ダンベルプレス","ショルダープレス"];
+const EX_STAND_ = ["サイドレイズ","リアレイズ","ハンマーカール","オーバーヘッドエクステンション","ダンベルカール","ケーブルカール","ケーブルプレスダウン","ケーブルキックバック","ケーブルサイドレイズ","ケーブルクロスオーバー","ケーブルチェストプレス","フェイスプル","ストレートアームプルダウン","ゴブレットスクワット","スプリットスクワット","ダンベルカーフレイズ"];
+function exEquipOf_(n) {
+  if (n.indexOf("スミス") === 0) return "スミスマシン";
+  if (n.indexOf("ケーブル") === 0 || EX_CABLE_.indexOf(n) >= 0) return "ケーブル";
+  if (n.indexOf("ダンベル") >= 0 || EX_DUMBBELL_.indexOf(n) >= 0) return "ダンベル";
+  return "ジムマシン";
+}
+function exPosesOf_(n) {
+  const r = [];
+  if (n.indexOf("インクライン") >= 0) r.push("インクライン");
+  if (n.indexOf("ベンチ") >= 0 || EX_BENCH_.indexOf(n) >= 0 || n.indexOf("インクライン") >= 0) r.push("ベンチ");
+  if (n.indexOf("スタンディング") >= 0 || n.indexOf("スミス") === 0 && ["スミスベンチプレス","スミスインクラインプレス","スミスショルダープレス","スミスヒップスラスト"].indexOf(n) < 0 || EX_STAND_.indexOf(n) >= 0 || /^ダンベル(カール|ルーマニアン|カーフ)/.test(n)) r.push("スタンディング");
+  return r;
+}
+function exMatchesFilter_(n) {
+  if (exFilterEquip && exEquipOf_(n) !== exFilterEquip) return false;
+  if (exFilterPose && exPosesOf_(n).indexOf(exFilterPose) < 0) return false;
+  return true;
+}
 let selectedCardio = "ランニング";
 let selectedFeeling = null; // 筋トレ記録フォームで選択中の感想("easy"|"normal"|"hard"|null=未選択・任意項目)
 let exerciseHowOpen = false; // 筋トレ記録フォームで「やり方」を展開表示中か(v5.21・種目を変えると閉じる)
@@ -5451,6 +5477,8 @@ function trainingHtml() {
       <div id="strength-fields" class="${trainingSubTab==="strength"?"":"hidden"}">
         <label class="label">部位</label>
         <div class="wrap" id="part-buttons" style="margin-bottom:10px;"></div>
+        <label class="label">器具・姿勢で絞り込み(選ぶと種目が出ます)</label>
+        <div class="wrap" id="ex-filter-buttons" style="margin-bottom:10px;"></div>
         <label class="label">種目(任意)</label>
         <div class="wrap" id="exercise-buttons" style="margin-bottom:8px;"></div>
         <input type="text" id="exercise-input" placeholder="例: チェストプレス(空欄可・自由入力もOK)" style="margin-bottom:8px;">
@@ -6279,14 +6307,24 @@ function renderTrainingFormOptions() {
   partEl.innerHTML = PARTS.map(p => `<button class="chip ${selectedPart===p?"active-a":""}" data-action="select-part" data-val="${p}">${p}</button>`).join("");
   const exerciseInput = document.getElementById("exercise-input");
   const currentExercise = exerciseInput ? exerciseInput.value.trim() : "";
-  const exOptions = exerciseNamesForPartByUsage(selectedPart);
+  const filterEl = document.getElementById("ex-filter-buttons");
+  if (filterEl) {
+    const chip = (act, v, cur) => `<button class="chip ${cur===v?"active-a":""}" data-action="${act}" data-val="${v}">${v}</button>`;
+    filterEl.innerHTML = EX_EQUIPS.map(v => chip("ex-filter-equip", v, exFilterEquip)).join("") +
+      '<span style="flex-basis:100%;height:0;"></span>' +
+      EX_POSES.map(v => chip("ex-filter-pose", v, exFilterPose)).join("");
+  }
+  const filterOn = !!(exFilterEquip || exFilterPose);
+  const exOptions = filterOn
+    ? exerciseMaster.map(x => x.name).filter((n, i, a) => n && a.indexOf(n) === i && exMatchesFilter_(n))
+    : exerciseNamesForPartByUsage(selectedPart);
   // v5.21: 種目マスタに「やり方」が登録されている種目には📖マークを付け、
   // 選んだ種目にやり方があれば下にトグルで表示できるようにする。
   const howByName = {};
-  exerciseMaster.filter(x => x.part === selectedPart && x.how).forEach(x => { howByName[x.name] = x.how; });
+  exerciseMaster.filter(x => (filterOn || x.part === selectedPart) && x.how).forEach(x => { howByName[x.name] = x.how; });
   document.getElementById("exercise-buttons").innerHTML = exOptions.length
     ? exOptions.map(ex => `<button class="chip ${currentExercise===ex?"active-a":""}" data-action="select-exercise" data-val="${esc(ex)}">${esc(ex)}${(howByName[ex] || EXERCISE_IMAGES[ex]) ? " 📖" : ""}</button>`).join("")
-    : '<span class="muted" style="font-size:11px;">未登録(設定タブの「種目マスタ」から追加できます)</span>';
+    : (filterOn ? '<span class="muted" style="font-size:11px;">この組み合わせの種目はありません。ほかの選択に変えるか、もう一度タップして解除してください</span>' : '<span class="muted" style="font-size:11px;">未登録(設定タブの「種目マスタ」から追加できます)</span>');
   const howBox = document.getElementById("exercise-how-box");
   if (howBox) {
     const howText = howByName[currentExercise] || (EXERCISE_IMAGES[currentExercise] ? "(やり方の絵があります)" : "");
@@ -7336,8 +7374,10 @@ document.getElementById("app").addEventListener("click", (e) => {
     }
   }
   else if (action === "select-training-type") { trainingSubTab = t.dataset.val; renderTabContent(); }
-  else if (action === "select-part") { selectedPart = t.dataset.val; exerciseHowOpen = false; const wiForPart = document.getElementById("weight-input"); if (wiForPart) delete wiForPart.dataset.manual; renderTrainingFormOptions(); }
-  else if (action === "select-exercise") { document.getElementById("exercise-input").value = t.dataset.val; exerciseHowOpen = false; const wiForEx = document.getElementById("weight-input"); if (wiForEx) delete wiForEx.dataset.manual; renderTrainingFormOptions(); }
+  else if (action === "select-part") { selectedPart = t.dataset.val; exFilterEquip = ""; exFilterPose = ""; exerciseHowOpen = false; const wiForPart = document.getElementById("weight-input"); if (wiForPart) delete wiForPart.dataset.manual; renderTrainingFormOptions(); }
+  else if (action === "ex-filter-equip") { exFilterEquip = exFilterEquip === t.dataset.val ? "" : t.dataset.val; renderTrainingFormOptions(); }
+  else if (action === "ex-filter-pose") { exFilterPose = exFilterPose === t.dataset.val ? "" : t.dataset.val; renderTrainingFormOptions(); }
+  else if (action === "select-exercise") { const mx = exerciseMaster.find(x => x.name === t.dataset.val); if ((exFilterEquip || exFilterPose) && mx && mx.part) selectedPart = mx.part; document.getElementById("exercise-input").value = t.dataset.val; exerciseHowOpen = false; const wiForEx = document.getElementById("weight-input"); if (wiForEx) delete wiForEx.dataset.manual; renderTrainingFormOptions(); }
   else if (action === "toggle-exercise-how") { exerciseHowOpen = !exerciseHowOpen; renderTrainingFormOptions(); }
   else if (action === "toggle-common-rules") { commonRulesOpen = !commonRulesOpen; renderCommonRulesWrap(); }
   else if (action === "select-cardio") { selectedCardio = t.dataset.val; renderTrainingFormOptions(); }
