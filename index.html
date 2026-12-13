@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.26";
+const APP_VERSION = "v7.27";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -419,7 +419,7 @@ const STRETCH_ITEMS = [
 ];
 
 // v7.21: 種目ごとの「やり方」の絵(img/ex/ に置いたファイル)。名前が一致する種目に表示する。
-const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise", "チェストプレス": "chest-press", "レッグプレス": "leg-press", "レッグカール": "leg-curl", "アブドミナル": "abdominal", "ダンベルフライ": "db-fly", "ケーブルクロスオーバー": "cable-crossover", "ストレートアームプルダウン": "straight-arm-pulldown", "ハンマーカール": "hammer-curl", "ケーブルサイドレイズ": "cable-side-raise", "トライセップエクステンション": "triceps-ext", "アームカール": "arm-curl-machine", "インクラインプレス": "incline-press-machine", "ショルダープレス": "shoulder-press-machine"};
+const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "ブルガリアンスクワット": "bulgarian-squat", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise", "チェストプレス": "chest-press", "レッグプレス": "leg-press", "レッグカール": "leg-curl", "アブドミナル": "abdominal", "ダンベルフライ": "db-fly", "ケーブルクロスオーバー": "cable-crossover", "ストレートアームプルダウン": "straight-arm-pulldown", "ハンマーカール": "hammer-curl", "ケーブルサイドレイズ": "cable-side-raise", "トライセップエクステンション": "triceps-ext", "アームカール": "arm-curl-machine", "インクラインプレス": "incline-press-machine", "ショルダープレス": "shoulder-press-machine"};
 function exerciseImgHtml_(name, style) {
   const f = EXERCISE_IMAGES[name];
   return f ? `<img src="img/ex/${f}.webp" alt="${esc(name)}のやり方" loading="lazy" style="display:block;width:100%;max-width:340px;margin:0 auto 8px;border-radius:10px;background:#fff;${style || ""}">` : "";
@@ -455,6 +455,8 @@ const EXERCISE_HOW_DEFAULTS = {
   "スミスショルダープレス": { part: "肩", how: "【セット】背もたれのある椅子で、バーが顔の前を通る位置に座る。\n【動き】顔の前を通して真上へ押し、ゆっくり戻す。\n【コツ】肘をやや前に向ける。目安は10回×2〜3セット。\n【NG】腰を反らす/バーを後頭部の方へ下ろす。\n【注意】肩に痛みが出たら中止。安全ストッパーを必ずセットする。" },
   "スミスベントオーバーロー": { part: "背中", how: "【セット】バーを握り、膝を軽く曲げて上体を前に倒す。背中はまっすぐ保つ。\n【動き】バーをお腹に向けて引き、肩甲骨を寄せる。ゆっくり戻す。\n【コツ】背中を保つことを最優先に、軽めから。目安は10回×3セット。\n【NG】背中が丸まる/反動で上体を起こす。\n【注意】腰に違和感が出たら中止。" },
   "スミスルーマニアンデッドリフト": { part: "脚", how: "【セット】バーを太ももの前で持って立つ。膝は軽く曲げる。\n【動き】背中を丸めずに、お尻を後ろへ引いてバーを脚に沿わせて下ろす。もも裏が伸びたら戻る。\n【コツ】股関節から折る。目安は10回×2〜3セット。\n【NG】背中を丸める/膝を大きく曲げてしゃがむ。\n【注意】腰に不安がある日は軽めに。" },
+  // v7.27: ブルガリアンスクワット(片足を後ろのベンチに乗せるスクワット)。
+  "ブルガリアンスクワット": { part: "脚", how: "【セット】ダンベルを両手に持つ。ベンチに背を向けて立ち、片足の甲(またはつま先)を後ろのベンチに乗せる。前の足は、ベンチから1歩半ほど前に置く。\n【動き】上体を立てたまま、真下へ膝が90度くらいになるまで沈み、前の足の裏全体で床を押して立つ。\n【コツ】目安は左右8〜10回×2セット。重さはまず軽め(ダンベルなしでもOK)から。前の足のかかとに体重を乗せるとお尻・もも裏に効く。\n【NG】前の膝がつま先より大きく前に出る/膝が内側に入る/体が前に倒れる。\n【注意】ふらつくときは壁やラックに軽く手を添える。膝や腰に痛みが出たら中止。" },
   "スミスカーフレイズ": { part: "脚", how: "【セット】バーを肩に乗せ、台に足の前の方を乗せて立つ。\n【動き】かかとを上下する。上で1秒止め、下では伸ばしきる。\n【コツ】目安は15回×2セット。\n【NG】膝を曲げ伸ばしする/反動を使う。" },
   // v7.24: スミスマシン(ベンチなし)の追加分。
   "スミススタンディングショルダープレス": { part: "肩", how: "【セット】バーを鎖骨の前あたりに構えて立つ。足は肩幅。\n【動き】お腹に力を入れ、顔の前を通して真上へ押し上げ、ゆっくり戻す。\n【コツ】目安は10回×2〜3セット。\n【NG】腰を反らす/膝で反動をつける。\n【注意】肩に痛みが出たら中止。安全ストッパーを必ずセットする。" },
@@ -604,8 +606,18 @@ const EXERCISE_COMMON_RULES =
 // EXERCISE_HOW_DEFAULTSを種目マスタに反映する(v5.21)。名前が一致する項目には
 // やり方が空のときだけ差し込み(本人が書いた内容は上書きしない)、名前が
 // まだマスタに無い種目は新規に追加する。何度呼んでも安全(冪等)。
+function removedDefaults_() {
+  try { return JSON.parse(localStorage.getItem("training-removed-defaults") || "[]"); } catch (e) { return []; }
+}
+function addRemovedDefaults_(names) {
+  const cur = removedDefaults_();
+  names.forEach(n => { if (EXERCISE_HOW_DEFAULTS[n] && cur.indexOf(n) < 0) cur.push(n); });
+  try { localStorage.setItem("training-removed-defaults", JSON.stringify(cur)); } catch (e) {}
+}
 function seedExerciseHowDefaults_() {
+  const removed = removedDefaults_();
   Object.keys(EXERCISE_HOW_DEFAULTS).forEach(name => {
+    if (removed.indexOf(name) >= 0) return; // v7.27: 本人が削除・統合した初期種目は、再び足さない
     const def = EXERCISE_HOW_DEFAULTS[name];
     const existing = exerciseMaster.find(x => x.name === name);
     if (existing) {
@@ -890,11 +902,12 @@ let trainingSubTab = "strength"; // strength | cardio
 let selectedPart = "胸";
 // v7.25: 種目を「器具」と「姿勢」で絞り込む。選ぶと、部位に関係なく当てはまる種目が出る。
 let exFilterEquip = "", exFilterPose = "";
+let exTidyOpen = false; const tidyChecked = new Set();
 const EX_EQUIPS = ["スミスマシン","ダンベル","ケーブル","ジムマシン"];
 const EX_POSES = ["ベンチ","スタンディング","インクライン"];
-const EX_DUMBBELL_ = ["サイドレイズ","リアレイズ","ダンベルフライ","ハンマーカール","インクラインカール","インクラインフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","オーバーヘッドエクステンション","ゴブレットスクワット","スプリットスクワット","シーテッドカール","コンセントレーションカール"];
+const EX_DUMBBELL_ = ["ブルガリアンスクワット","サイドレイズ","リアレイズ","ダンベルフライ","ハンマーカール","インクラインカール","インクラインフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","オーバーヘッドエクステンション","ゴブレットスクワット","スプリットスクワット","シーテッドカール","コンセントレーションカール"];
 const EX_CABLE_ = ["ラットプルダウン","シーテッドロー","フェイスプル","ストレートアームプルダウン","ケーブルクロスオーバー"];
-const EX_BENCH_ = ["ダンベルフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","シーテッドカール","コンセントレーションカール","スミスショルダープレス","ダンベルショルダープレス","ダンベルプレス","ショルダープレス"];
+const EX_BENCH_ = ["ブルガリアンスクワット","ダンベルフライ","ライイングエクステンション","うつ伏せダンベルロー","ワンハンドロー","シーテッドカール","コンセントレーションカール","スミスショルダープレス","ダンベルショルダープレス","ダンベルプレス","ショルダープレス"];
 const EX_STAND_ = ["サイドレイズ","リアレイズ","ハンマーカール","オーバーヘッドエクステンション","ダンベルカール","ケーブルカール","ケーブルプレスダウン","ケーブルキックバック","ケーブルサイドレイズ","ケーブルクロスオーバー","ケーブルチェストプレス","フェイスプル","ストレートアームプルダウン","ゴブレットスクワット","スプリットスクワット","ダンベルカーフレイズ"];
 function exEquipOf_(n) {
   if (n.indexOf("スミス") === 0) return "スミスマシン";
@@ -6653,6 +6666,7 @@ function settingsHtml() {
         <p class="label" style="margin-bottom:6px;">筋トレ種目(部位ごと)</p>
         <div class="wrap" id="master-ex-part-buttons" style="margin-bottom:8px;"></div>
         <div id="master-ex-list" style="margin-bottom:8px;"></div>
+        <div id="ex-tidy-wrap" style="margin-bottom:10px;"></div>
         <div class="row" style="margin-bottom:0;">
           <input type="text" id="master-ex-name-input" placeholder="種目名を追加(例: レッグプレスマシン)">
           <button class="btn-icon" style="background:var(--coral);flex:0 0 auto;" data-action="add-exercise-master">＋</button>
@@ -6744,6 +6758,89 @@ function renderCommonRulesWrap() {
        <div style="background:var(--paper);border-radius:8px;padding:10px 12px;margin-bottom:10px;"><p style="font-size:11.5px;line-height:1.8;margin:0;white-space:pre-wrap;">${esc(EXERCISE_COMMON_RULES)}</p></div>`
     : `<button type="button" class="chip" data-action="toggle-common-rules" style="margin-bottom:10px;">📋 共通ルール・フォームの基本を見る</button>`;
 }
+
+// ============ v7.27: 種目の整理(似た名前・重複の統合) ============
+function exNorm_(n) {
+  return String(n).replace(/[\s　・･·]/g, "").replace(/[（(].*?[）)]/g, "").replace(/ー/g, "").replace(/ロウ/g, "ロ").toLowerCase();
+}
+function exLev_(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 9;
+  const d = []; for (let i = 0; i <= m; i++) { d[i] = [i]; } for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+function exUsage_() {
+  const cnt = {};
+  entries.forEach(e => { if (e.type === "strength" && e.exercise) cnt[e.exercise] = (cnt[e.exercise] || 0) + 1; });
+  const names = [];
+  exerciseMaster.forEach(x => { if (x.name && names.indexOf(x.name) < 0) names.push(x.name); });
+  Object.keys(cnt).forEach(n => { if (names.indexOf(n) < 0) names.push(n); });
+  return { cnt, names };
+}
+function exSimilarGroups_() {
+  const { names } = exUsage_();
+  const par = names.map((_, i) => i);
+  const find = i => par[i] === i ? i : (par[i] = find(par[i]));
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const a = names[i], b = names[j];
+    const na = exNorm_(a), nb = exNorm_(b);
+    if (na !== nb && (exEquipOf_(a) !== exEquipOf_(b) || exPosesOf_(a).join() !== exPosesOf_(b).join())) continue;
+    const sh = na.length <= nb.length ? na : nb, lo = sh === na ? nb : na;
+    if (na === nb || (sh.length >= 4 && exLev_(na, nb) <= 1) || (sh.length >= 5 && lo.indexOf(sh) >= 0)) par[find(i)] = find(j);
+  }
+  const g = {};
+  names.forEach((n, i) => { const r = find(i); (g[r] = g[r] || []).push(n); });
+  return Object.keys(g).map(k => g[k]).filter(a => a.length > 1);
+}
+function mergeExercises_(keep, others) {
+  others = others.filter(n => n && n !== keep);
+  if (!keep || !others.length) return 0;
+  let changed = 0;
+  entries.forEach(e => { if (e.type === "strength" && others.indexOf(e.exercise) >= 0) { e.exercise = keep; changed++; } });
+  routineMaster.forEach(r => (r.items || []).forEach(it => { if (it.type === "strength" && others.indexOf(it.exercise) >= 0) it.exercise = keep; }));
+  others.forEach(n => {
+    if (lastStrengthByExercise[n]) { if (!lastStrengthByExercise[keep]) lastStrengthByExercise[keep] = lastStrengthByExercise[n]; delete lastStrengthByExercise[n]; }
+  });
+  let km = exerciseMaster.find(x => x.name === keep);
+  others.forEach(n => {
+    exerciseMaster.filter(x => x.name === n).forEach(x => {
+      if (!km) { x.name = keep; km = x; return; }
+      if (!km.how && x.how) km.how = x.how;
+      exerciseMaster = exerciseMaster.filter(y => y !== x);
+    });
+  });
+  addRemovedDefaults_(others);
+  saveState();
+  return changed;
+}
+function renderExTidy_() {
+  const el = document.getElementById("ex-tidy-wrap"); if (!el) return;
+  if (!exTidyOpen) { el.innerHTML = '<button type="button" class="chip" data-action="ex-tidy-toggle" style="margin-top:6px;">🧹 種目を整理する(似た名前・重複を統合) ▸</button>'; return; }
+  const { cnt, names } = exUsage_();
+  const groups = exSimilarGroups_();
+  const chipN = n => `${esc(n)} <span class="muted">(${cnt[n] || 0}件)</span>`;
+  let h = '<button type="button" class="chip" data-action="ex-tidy-toggle" style="margin-top:6px;">🧹 種目の整理を閉じる ▴</button>';
+  h += '<p class="muted" style="font-size:11.5px;line-height:1.7;margin:8px 0;">統合すると、これまでの記録の種目名も「残す名前」にまとめて書き換わります(元に戻せないので、先にバックアップを取っておくと安心です)。</p>';
+  h += '<p class="label" style="margin:8px 0 4px;">似ている候補</p>';
+  h += groups.length ? groups.map((g, gi) => {
+    const best = g.slice().sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0))[0];
+    return `<div style="background:var(--paper);border-radius:8px;padding:8px 10px;margin-bottom:8px;">` +
+      g.map(n => `<label style="display:block;font-size:12.5px;margin:3px 0;"><input type="radio" style="width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle;" name="tidy-keep-${gi}" value="${esc(n)}" ${n === best ? "checked" : ""}> ${chipN(n)}</label>`).join("") +
+      `<p class="muted" style="font-size:11px;margin:4px 0;">● のついた名前を残して、ほかをまとめます</p><button class="chip" data-action="ex-tidy-merge-group" data-gi="${gi}">この${g.length}つを統合する</button></div>`;
+  }).join("") : '<p class="muted" style="font-size:11.5px;">似た名前の候補は見つかりませんでした。</p>';
+  h += '<p class="label" style="margin:12px 0 4px;">自分で選んで統合</p><p class="muted" style="font-size:11px;margin:0 0 6px;">まとめたい種目にチェック → 残す名前を選んで統合。</p>';
+  PARTS.forEach(part => {
+    const inPart = names.filter(n => { const m = exerciseMaster.find(x => x.name === n); return m ? m.part === part : false; });
+    if (!inPart.length) return;
+    h += `<p class="muted" style="font-size:11px;margin:6px 0 2px;">${part}</p>` + inPart.map(n => `<label style="display:inline-block;font-size:12px;margin:2px 10px 2px 0;"><input type="checkbox" style="width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle;" data-action="ex-tidy-check" data-name="${esc(n)}" ${tidyChecked.has(n) ? "checked" : ""}> ${chipN(n)}</label>`).join("");
+  });
+  const unl = names.filter(n => !exerciseMaster.some(x => x.name === n));
+  if (unl.length) h += `<p class="muted" style="font-size:11px;margin:6px 0 2px;">マスタに無い(記録にだけある)</p>` + unl.map(n => `<label style="display:inline-block;font-size:12px;margin:2px 10px 2px 0;"><input type="checkbox" style="width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle;" data-action="ex-tidy-check" data-name="${esc(n)}" ${tidyChecked.has(n) ? "checked" : ""}> ${chipN(n)}</label>`).join("");
+  const ck = names.filter(n => tidyChecked.has(n));
+  if (ck.length >= 2) h += `<div style="margin-top:10px;"><label class="label">残す名前</label><select id="tidy-keep-manual" style="margin-bottom:8px;">${ck.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select><button class="chip" data-action="ex-tidy-merge-manual">選んだ${ck.length}つを統合する</button></div>`;
+  else h += '<p class="muted" style="font-size:11px;margin-top:8px;">2つ以上チェックすると、統合ボタンが出ます。</p>';
+  el.innerHTML = h;
+}
 function renderMasterExerciseSection() {
   const partEl = document.getElementById("master-ex-part-buttons");
   if (!partEl) return;
@@ -6752,6 +6849,7 @@ function renderMasterExerciseSection() {
   document.getElementById("master-ex-list").innerHTML = list.length
     ? list.map(x => `<div class="entry-row"><span style="flex:1;">${esc(x.name)}${x.how ? ' <span class="muted" title="やり方が登録されています">📖</span>' : ""}</span><button class="del-btn" data-action="open-edit-exercise-master" data-id="${x.id}">✏️</button><button class="del-btn" data-action="del-exercise-master" data-id="${x.id}">🗑️</button></div>`).join("")
     : '<p class="muted" style="font-size:11px;">この部位の種目はまだ登録されていません。</p>';
+  renderExTidy_();
 }
 function renderMasterMealList() {
   const el = document.getElementById("master-meal-list");
@@ -7684,6 +7782,20 @@ document.getElementById("app").addEventListener("click", (e) => {
     const chev = document.getElementById("settings-chevron-" + key);
     if (chev) chev.textContent = settingsOpenSections[key] ? "▾" : "▸";
   }
+  else if (action === "ex-tidy-toggle") { exTidyOpen = !exTidyOpen; renderExTidy_(); }
+  else if (action === "ex-tidy-check") { if (t.checked) tidyChecked.add(t.dataset.name); else tidyChecked.delete(t.dataset.name); renderExTidy_(); }
+  else if (action === "ex-tidy-merge-group") {
+    const g = exSimilarGroups_()[Number(t.dataset.gi)]; if (!g) return;
+    const sel = document.querySelector(`input[name="tidy-keep-${t.dataset.gi}"]:checked`); const keep = sel ? sel.value : g[0];
+    if (!confirm(`「${keep}」に統合します。\n(${g.filter(n => n !== keep).join("、")} の記録は「${keep}」に書き換わります)`)) return;
+    mergeExercises_(keep, g); renderMasterExerciseSection();
+  }
+  else if (action === "ex-tidy-merge-manual") {
+    const ck = Array.from(tidyChecked); const keep = document.getElementById("tidy-keep-manual").value;
+    if (ck.length < 2 || !keep) return;
+    if (!confirm(`「${keep}」に統合します。\n(${ck.filter(n => n !== keep).join("、")} の記録は「${keep}」に書き換わります)`)) return;
+    mergeExercises_(keep, ck); tidyChecked.clear(); renderMasterExerciseSection();
+  }
   else if (action === "select-master-ex-part") { masterExercisePart = t.dataset.val; renderMasterExerciseSection(); }
   else if (action === "add-exercise-master") {
     const inp = document.getElementById("master-ex-name-input");
@@ -7694,6 +7806,8 @@ document.getElementById("app").addEventListener("click", (e) => {
     saveState(); renderMasterExerciseSection();
   }
   else if (action === "del-exercise-master") {
+    const dx = exerciseMaster.find(x => x.id === t.dataset.id);
+    if (dx) addRemovedDefaults_([dx.name]);
     exerciseMaster = exerciseMaster.filter(x => x.id !== t.dataset.id);
     saveState(); renderMasterExerciseSection();
   }
