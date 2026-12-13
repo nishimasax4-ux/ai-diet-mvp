@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.27";
+const APP_VERSION = "v7.28";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -419,10 +419,27 @@ const STRETCH_ITEMS = [
 ];
 
 // v7.21: 種目ごとの「やり方」の絵(img/ex/ に置いたファイル)。名前が一致する種目に表示する。
-const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "ブルガリアンスクワット": "bulgarian-squat", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise", "チェストプレス": "chest-press", "レッグプレス": "leg-press", "レッグカール": "leg-curl", "アブドミナル": "abdominal", "ダンベルフライ": "db-fly", "ケーブルクロスオーバー": "cable-crossover", "ストレートアームプルダウン": "straight-arm-pulldown", "ハンマーカール": "hammer-curl", "ケーブルサイドレイズ": "cable-side-raise", "トライセップエクステンション": "triceps-ext", "アームカール": "arm-curl-machine", "インクラインプレス": "incline-press-machine", "ショルダープレス": "shoulder-press-machine"};
+const EXERCISE_IMAGES = {"ラットプルダウン": "lat-pulldown", "シーテッドロー": "seated-row", "ケーブルプレスダウン": "cable-pressdown", "ケーブルカール": "cable-curl", "フェイスプル": "face-pull", "ケーブルキックバック": "cable-kickback", "ケーブルクランチ": "cable-crunch", "サイドレイズ": "side-raise", "リアレイズ": "rear-raise", "ケーブルチェストプレス": "cable-chest-press", "スミススクワット": "smith-squat", "スミスベンチプレス": "smith-bench-press", "スミスインクラインプレス": "smith-incline-press", "スミスショルダープレス": "smith-shoulder-press", "スミスベントオーバーロー": "smith-bent-over-row", "スミスルーマニアンデッドリフト": "smith-rdl", "スミスカーフレイズ": "smith-calf-raise", "ブルガリアンスクワット": "bulgarian-squat", "アブダクター": "abductor", "アダクター": "adductor", "ベンチプレス": "bench-press", "スミススタンディングショルダープレス": "smith-standing-press", "スミスランジ": "smith-lunge", "スミスアップライトロー": "smith-upright-row", "スミスヒップスラスト": "smith-hip-thrust", "スミスシュラッグ": "smith-shrug", "スミスデッドリフト": "smith-deadlift", "インクラインダンベルプレス": "db-incline-press", "インクラインカール": "incline-curl", "インクラインフライ": "incline-fly", "ライイングエクステンション": "lying-db-extension", "うつ伏せダンベルロー": "prone-db-row", "ダンベルプレス": "db-press", "ワンハンドロー": "one-hand-row", "ダンベルカール": "db-curl", "オーバーヘッドエクステンション": "overhead-extension", "ゴブレットスクワット": "goblet-squat", "ダンベルルーマニアンデッドリフト": "db-rdl", "スプリットスクワット": "split-squat", "ダンベルショルダープレス": "db-shoulder-press", "シーテッドカール": "seated-curl", "コンセントレーションカール": "concentration-curl", "ダンベルカーフレイズ": "db-calf-raise", "チェストプレス": "chest-press", "レッグプレス": "leg-press", "レッグカール": "leg-curl", "アブドミナル": "abdominal", "ダンベルフライ": "db-fly", "ケーブルクロスオーバー": "cable-crossover", "ストレートアームプルダウン": "straight-arm-pulldown", "ハンマーカール": "hammer-curl", "ケーブルサイドレイズ": "cable-side-raise", "トライセップエクステンション": "triceps-ext", "アームカール": "arm-curl-machine", "インクラインプレス": "incline-press-machine", "ショルダープレス": "shoulder-press-machine"};
+// v7.28: 画像が無い種目にも必ず絵を出す。①別名(アブドミナルクランチ等)は本来の種目の絵 ②それも無ければ部位ごとの代表の絵(目安)。
+const EXERCISE_ALIASES_ = { "アブドミナルクランチ": "アブドミナル", "シーテッドショルダープレス": "ショルダープレス", "シーテッドチェストプレス": "チェストプレス", "ラットプル": "ラットプルダウン", "アブダクション": "アブダクター", "アダクション": "アダクター", "レッグエクステンション": "レッグカール" };
+const PART_FALLBACK_REP_ = { "胸": "チェストプレス", "背中": "ラットプルダウン", "脚": "レッグプレス", "肩": "ショルダープレス", "腕": "アームカール", "腹筋": "アブドミナル" };
+function exPartOf_(name) {
+  const m = exerciseMaster.find(x => x.name === name);
+  if (m) return m.part;
+  const e = entries.find(x => x.type === "strength" && x.exercise === name);
+  return e ? e.part : "";
+}
+function exImgInfo_(name) {
+  if (EXERCISE_IMAGES[name]) return { f: EXERCISE_IMAGES[name], generic: false };
+  const al = EXERCISE_ALIASES_[name];
+  if (al && EXERCISE_IMAGES[al]) return { f: EXERCISE_IMAGES[al], generic: false };
+  const rep = PART_FALLBACK_REP_[exPartOf_(name)];
+  return rep && EXERCISE_IMAGES[rep] ? { f: EXERCISE_IMAGES[rep], generic: true } : null;
+}
 function exerciseImgHtml_(name, style) {
-  const f = EXERCISE_IMAGES[name];
-  return f ? `<img src="img/ex/${f}.webp" alt="${esc(name)}のやり方" loading="lazy" style="display:block;width:100%;max-width:340px;margin:0 auto 8px;border-radius:10px;background:#fff;${style || ""}">` : "";
+  const r = exImgInfo_(name);
+  return r ? `<img src="img/ex/${r.f}.webp" alt="${esc(name)}のやり方" loading="lazy" style="display:block;width:100%;max-width:340px;margin:0 auto ${r.generic ? 2 : 8}px;border-radius:10px;background:#fff;${style||""}">` +
+    (r.generic ? '<p class="muted" style="font-size:10.5px;text-align:center;margin:0 0 8px;">※この種目専用の絵ではなく、同じ部位の代表的なマシンの絵です</p>' : "") : "";
 }
 const STORAGE_KEY = "training-log-data";
 const PARTS = ["胸","背中","脚","肩","腕","腹筋"];
@@ -457,6 +474,8 @@ const EXERCISE_HOW_DEFAULTS = {
   "スミスルーマニアンデッドリフト": { part: "脚", how: "【セット】バーを太ももの前で持って立つ。膝は軽く曲げる。\n【動き】背中を丸めずに、お尻を後ろへ引いてバーを脚に沿わせて下ろす。もも裏が伸びたら戻る。\n【コツ】股関節から折る。目安は10回×2〜3セット。\n【NG】背中を丸める/膝を大きく曲げてしゃがむ。\n【注意】腰に不安がある日は軽めに。" },
   // v7.27: ブルガリアンスクワット(片足を後ろのベンチに乗せるスクワット)。
   "ブルガリアンスクワット": { part: "脚", how: "【セット】ダンベルを両手に持つ。ベンチに背を向けて立ち、片足の甲(またはつま先)を後ろのベンチに乗せる。前の足は、ベンチから1歩半ほど前に置く。\n【動き】上体を立てたまま、真下へ膝が90度くらいになるまで沈み、前の足の裏全体で床を押して立つ。\n【コツ】目安は左右8〜10回×2セット。重さはまず軽め(ダンベルなしでもOK)から。前の足のかかとに体重を乗せるとお尻・もも裏に効く。\n【NG】前の膝がつま先より大きく前に出る/膝が内側に入る/体が前に倒れる。\n【注意】ふらつくときは壁やラックに軽く手を添える。膝や腰に痛みが出たら中止。" },
+  "アブダクター": { part: "脚", how: "【セット】シートに深く座り、背中をつける。ひざの外側にパッドが当たる位置に調整する。\n【動き】お尻の横の筋肉で、ひざを左右にゆっくり開き、止めてから戻す。\n【コツ】目安は12〜15回×2セット。重さは軽めから。戻すときも力を抜かない。\n【NG】勢いで開く/上体が前後に揺れる/腰を反らす。\n【注意】痛みが出たら中止。" },
+  "アダクター": { part: "脚", how: "【セット】シートに深く座り、背中をつける。ひざの内側にパッドが当たる位置にして、開きすぎない幅から始める。\n【動き】内ももで、ひざをゆっくり閉じ、止めてから戻す。\n【コツ】目安は12〜15回×2セット。軽めの重さから。\n【NG】勢いで閉じる/開きすぎた位置から始める。\n【注意】股関節や内ももに痛みが出たら中止。" },
   "スミスカーフレイズ": { part: "脚", how: "【セット】バーを肩に乗せ、台に足の前の方を乗せて立つ。\n【動き】かかとを上下する。上で1秒止め、下では伸ばしきる。\n【コツ】目安は15回×2セット。\n【NG】膝を曲げ伸ばしする/反動を使う。" },
   // v7.24: スミスマシン(ベンチなし)の追加分。
   "スミススタンディングショルダープレス": { part: "肩", how: "【セット】バーを鎖骨の前あたりに構えて立つ。足は肩幅。\n【動き】お腹に力を入れ、顔の前を通して真上へ押し上げ、ゆっくり戻す。\n【コツ】目安は10回×2〜3セット。\n【NG】腰を反らす/膝で反動をつける。\n【注意】肩に痛みが出たら中止。安全ストッパーを必ずセットする。" },
@@ -606,6 +625,35 @@ const EXERCISE_COMMON_RULES =
 // EXERCISE_HOW_DEFAULTSを種目マスタに反映する(v5.21)。名前が一致する項目には
 // やり方が空のときだけ差し込み(本人が書いた内容は上書きしない)、名前が
 // まだマスタに無い種目は新規に追加する。何度呼んでも安全(冪等)。
+const GENERIC_HOW_BY_PART_ = {
+  "胸": "【セット】シート(またはベンチ)の高さを、ハンドルが胸の高さに来るよう合わせる。背中をつけて胸を張る。\n【動き】肘を軽く曲げた位置から、胸の筋肉で押す(寄せる)つもりで動かし、ゆっくり戻す。\n【コツ】目安は10〜12回×2〜3セット。戻すときも力を抜かない。\n【NG】肩がすくむ/反動をつける/肘を伸ばしきってロックする。\n【注意】痛みが出たら中止。",
+  "背中": "【セット】パッドやシートを体に合わせ、胸を張って背すじを伸ばす。\n【動き】肩を下げたまま、肘を後ろ(下)へ引くつもりで引き、背中の筋肉を寄せてから、ゆっくり戻す。\n【コツ】目安は10〜12回×2〜3セット。腕ではなく背中で引く。\n【NG】反動で体を振る/肩がすくむ/背中を丸める。\n【注意】腰や肩に痛みが出たら中止。",
+  "脚": "【セット】シートやパッドを体に合わせ、足の位置・ひざの向きをそろえる。\n【動き】ひざとつま先を同じ向きにして、ゆっくり動かし、戻すときも力を抜かない。\n【コツ】目安は10〜15回×2〜3セット。重さは、最後の数回でフォームが崩れる直前まで。\n【NG】ひざが内側に入る/勢いをつける/ひざを伸ばしきってロックする。\n【注意】ひざや腰に痛みが出たら中止。",
+  "肩": "【セット】背もたれ(またはまっすぐ立つ姿勢)で、お腹に力を入れて腰を反らさない。\n【動き】肩をすくめずに、狙った方向へゆっくり動かし、同じ道をゆっくり戻す。\n【コツ】目安は10〜15回×2セット。軽めの重さで、丁寧に。\n【NG】反動/首に力が入る/肘を高く上げすぎる。\n【注意】肩に痛みが出たら中止。",
+  "腕": "【セット】脇を軽く締め、肘の位置を固定して立つ(座る)。\n【動き】肘を動かさず、前腕だけでゆっくり曲げ(伸ばし)、戻すときも力を抜かない。\n【コツ】目安は10〜12回×2セット。軽めの重さから。\n【NG】体を反らして振り上げる/肘が前後に動く。\n【注意】肘や手首に痛みが出たら中止。",
+  "腹筋": "【セット】シート(または床)で姿勢を安定させ、腰が浮かないようにする。\n【動き】息を吐きながら、お腹を丸めるように動かし、ゆっくり戻す。\n【コツ】目安は10〜15回×2〜3セット。首や腕の力に頼らない。\n【NG】反動をつける/腰が反る。\n【注意】腰に痛みが出たら中止。"
+};
+// v7.28: 記録にはあるのにマスタに無い種目を、マスタへ登録する(本人が削除した名前は除く)。
+function ignoredExercises_() { try { return JSON.parse(localStorage.getItem("training-ignored-exercises") || "[]"); } catch (e) { return []; } }
+function addIgnoredExercise_(n) { const c = ignoredExercises_(); if (c.indexOf(n) < 0) { c.push(n); try { localStorage.setItem("training-ignored-exercises", JSON.stringify(c)); } catch (e) {} } }
+function autoRegisterLoggedExercises_() {
+  const ig = ignoredExercises_();
+  entries.forEach(e => {
+    if (e.type !== "strength" || !e.exercise || ig.indexOf(e.exercise) >= 0) return;
+    if (exerciseMaster.some(x => x.name === e.exercise)) return;
+    exerciseMaster.push({ id: uid(), part: PARTS.indexOf(e.part) >= 0 ? e.part : "胸", name: e.exercise });
+  });
+}
+// やり方が空の種目に、別名→本来の種目のやり方、なければ部位ごとの基本のやり方を入れる(本人が書いた内容は上書きしない)。
+function fillMissingHow_() {
+  exerciseMaster.forEach(x => {
+    if (x.how) return;
+    const al = EXERCISE_ALIASES_[x.name];
+    const d = EXERCISE_HOW_DEFAULTS[x.name] || (al && EXERCISE_HOW_DEFAULTS[al]);
+    x.how = d ? d.how : (GENERIC_HOW_BY_PART_[x.part] || "");
+    if (!d && x.how) x.how = "(部位ごとの基本のやり方です。この種目に合わせて✏️から書き換えられます)\n" + x.how;
+  });
+}
 function removedDefaults_() {
   try { return JSON.parse(localStorage.getItem("training-removed-defaults") || "[]"); } catch (e) { return []; }
 }
@@ -1761,6 +1809,8 @@ function seedExerciseMasterIfEmpty() {
   // seedExerciseMasterIfEmpty本体と違い、すでにEXERCISES_BY_PARTの初期値で
   // マスタ作成済みの既存ユーザーにも反映するために必要。
   retireUnfriendlyDefaultExercises_();
+  autoRegisterLoggedExercises_();
+  fillMissingHow_();
 }
 function saveState() {
   try {
@@ -6250,7 +6300,7 @@ function trainingByExerciseHtml_() {
   return `<div class="range" style="flex-wrap:wrap;margin-bottom:8px;">${partChips}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px;">${exChips}</div>
     ${tiles}${chart}
-    ${EXERCISE_IMAGES[trainHistEx] ? `<div style="margin-top:12px;">${exerciseImgHtml_(trainHistEx)}</div>` : ""}
+    ${exImgInfo_(trainHistEx) ? `<div style="margin-top:12px;">${exerciseImgHtml_(trainHistEx)}</div>` : ""}
     <p class="section-title" style="margin:14px 0 2px;">${esc(trainHistEx)}の履歴(${sess.length}日)</p>
     ${rows}${more}
     <p class="muted" style="font-size:10.5px;margin:8px 0 0;">直す・消すときは「日別」から操作してください。</p>`;
@@ -6340,7 +6390,7 @@ function renderTrainingFormOptions() {
     : (filterOn ? '<span class="muted" style="font-size:11px;">この組み合わせの種目はありません。ほかの選択に変えるか、もう一度タップして解除してください</span>' : '<span class="muted" style="font-size:11px;">未登録(設定タブの「種目マスタ」から追加できます)</span>');
   const howBox = document.getElementById("exercise-how-box");
   if (howBox) {
-    const howText = howByName[currentExercise] || (EXERCISE_IMAGES[currentExercise] ? "(やり方の絵があります)" : "");
+    const howText = howByName[currentExercise] || (exImgInfo_(currentExercise) ? "(やり方の絵があります)" : "");
     howBox.innerHTML = !howText ? "" : (exerciseHowOpen
       ? `<div style="background:var(--paper);border-radius:8px;padding:10px 12px;">
            <button type="button" style="width:100%;background:none;border:none;padding:0;text-align:left;" data-action="toggle-exercise-how">
@@ -7807,7 +7857,7 @@ document.getElementById("app").addEventListener("click", (e) => {
   }
   else if (action === "del-exercise-master") {
     const dx = exerciseMaster.find(x => x.id === t.dataset.id);
-    if (dx) addRemovedDefaults_([dx.name]);
+    if (dx) { addRemovedDefaults_([dx.name]); addIgnoredExercise_(dx.name); }
     exerciseMaster = exerciseMaster.filter(x => x.id !== t.dataset.id);
     saveState(); renderMasterExerciseSection();
   }
