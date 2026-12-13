@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.30";
+const APP_VERSION = "v7.31";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -3403,7 +3403,7 @@ function exerciseTargetNoteText_(t) {
 // 累計が実態から大きく外れてしまうため(収支グラフ・平均アドバイスと同じ考え方)。
 // 何日ぶんを集計したかも返し、画面に併記して誤解が生じないようにする。
 // untilDate(YYYY-MM-DD)を渡すと、その日までの記録だけを集計する(SNS投稿の「昨日まで」用・v5.11)。
-function computeCalorieTotals(untilDate) {
+function computeCalorieTotals(untilDate, fromDate) {
   const targets = getTargets();
   if (!targets) return null;
   const latestWeight = [...weightEntries].sort((a,b) => a.date < b.date ? 1 : -1)[0];
@@ -3416,6 +3416,7 @@ function computeCalorieTotals(untilDate) {
     if (c <= 0) return;
     if (!afterStatsStart_(m.date)) return;
     if (untilDate && m.date > untilDate) return;
+    if (fromDate && m.date < fromDate) return;
     intakeByDate[m.date] = (intakeByDate[m.date] || 0) + c;
   });
   const dayList = Object.keys(intakeByDate).sort();
@@ -5137,186 +5138,189 @@ function shareWeightPhrase_(ww) {
   if (ww.diff < 0) return wantLose ? "体重は順調に減少中" : "体重は減少傾向";
   return wantLose ? "体重はやや増加" : "体重は順調に増加中";
 }
-// データ重視バリアント(従来のbuildXShareTextと同じ内容): 体重の差分・体組成・
-// カロリー収支まで含めた詳しい内容。v5.11から締め日(今日/昨日)を指定できる。
+// ===== v7.31: 投稿文の全面見直し =====
+// どの投稿も「見出し(期間つき) → 項目ごとに『絵文字 項目 前 → 後（差）』 → 一言 → ハッシュタグ」の同じ形にそろえた。
+// 1週間の投稿は、すべての項目を「1週間前→いま」の変化と差額で出す(昨日1日分だけの数字は出さない)。
+// 累計の投稿は、記録開始からの変化と差額で出す。
+function signedStr_(v, digits) {
+  const d = digits == null ? 1 : digits;
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r).toFixed(d);
+}
+// 期間 [from, to] の「前 → 後」。asc は日付の昇順の {date, value}。
+// 前 = 期間より前の最後の記録(無ければ期間内の最初の記録)、後 = 期間内の最後の記録。比べられなければ null。
+function pairRange_(asc, from, to) {
+  const upto = asc.filter(x => x.date <= to);
+  const last = upto[upto.length - 1];
+  if (!last || last.date < from) return null;
+  const before = [...upto].reverse().find(x => x.date < from) || upto.find(x => x.date >= from);
+  if (!before || before.date === last.date) return null;
+  return { a: before, b: last };
+}
+function shareChangeLine_(emoji, label, pair, unit, digits) {
+  const d = digits == null ? 1 : digits;
+  return `${emoji} ${label} ${pair.a.value.toFixed(d)} → ${pair.b.value.toFixed(d)}${unit}（${signedStr_(pair.b.value - pair.a.value, d)}${unit}）`;
+}
+function shareWeightPair_(base) {
+  const asc = base.sortedAsc.map(w => ({ date: w.date, value: w.weight }));
+  return pairRange_(asc, base.periodStart, base.until);
+}
+function shareFatPair_(base) {
+  const asc = computeBodyComposition_(base.until).withBf.map(w => ({ date: w.date, value: Math.round(w.weight * w.bodyFat / 100 * 10) / 10 }));
+  return pairRange_(asc, base.periodStart, base.until);
+}
+function shareWaistPair_(base) {
+  const asc = weightEntries.filter(w => w.waist > 0 && w.date <= base.until && afterStatsStart_(w.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(w => ({ date: w.date, value: w.waist }));
+  return pairRange_(asc, base.periodStart, base.until);
+}
+// 通算(記録開始から)の体重。1週間の投稿に添える。
+function shareSinceLine2_(base) {
+  const { start, latest } = base;
+  if (!start || start.date === latest.date) return null;
+  const d = round1_(latest.weight - start.weight);
+  return `📍 ${shortMD_(start.date)}から ${start.weight} → ${latest.weight}kg（${signedStr_(d)}kg）`;
+}
+function shareHeader_(base, name) {
+  return base.total ? `${name} ${shortMD_(base.periodStart)}〜${shortMD_(base.until)}` : `${name} 直近1週間（${base.periodLabel}）`;
+}
+// 行の配列を連結する。Xの文字数に収まらないときは、p(落とす優先度)の大きい行から順に落とす。
+function shareJoin_(items) {
+  let arr = items.filter(Boolean).map(x => typeof x === "string" ? { t: x, p: 0 } : x);
+  const text = () => arr.map(x => x.t).join("\n");
+  while (text().length > 260) {
+    let idx = -1, best = 0;
+    arr.forEach((x, i) => { if (x.p > best) { best = x.p; idx = i; } });
+    if (idx < 0) break;
+    arr.splice(idx, 1);
+  }
+  return text();
+}
+// 体重の動きを一言で(目標に照らして)
+function shareWeightPhraseFromPair_(pair) {
+  if (!pair) return "";
+  return shareWeightPhrase_({ diff: round1_(pair.b.value - pair.a.value), latest: { weight: pair.b.value } });
+}
 function buildXShareTextData_(base) {
-  const { sortedAsc, start, latest, title, hashtag, until, dayLabel } = base;
-  const lines = [title];
-  if (!base.total && sortedAsc.length >= 2 && start.date !== latest.date) {
-    // 1週間モード: 直近1週間の変化 + 開始からの増減
-    const ww = shareWeekWeight_(base);
-    if (ww.diff != null) lines.push(`直近1週間: ${ww.baseline.weight}kg → ${ww.latest.weight}kg (${(ww.diff > 0 ? "+" : ww.diff < 0 ? "−" : "±") + Math.abs(ww.diff).toFixed(1)}kg)`);
-    lines.push(shareSinceLine_(base));
-  } else if (sortedAsc.length >= 2 && start.date !== latest.date) {
-    const days = Math.round((new Date(latest.date) - new Date(start.date)) / 86400000) + 1;
-    const diff = round1_(latest.weight - start.weight);
-    const diffStr = (diff > 0 ? "+" : diff < 0 ? "−" : "±") + Math.abs(diff).toFixed(1);
-    lines.push(`${shortMD_(start.date)}から: ${start.weight}kg → ${latest.weight}kg (${diffStr}kg)`);
-    lines.push(`記録${days}日目`);
-  } else {
-    lines.push(`体重: ${latest.weight}kg`);
-    if (goals.weight) lines.push(`目標: ${goals.weight}kg`);
-  }
-
-  // 体組成(体脂肪量)の内訳(v46)。開始時点(手入力の基準、なければ体脂肪率を
-  // 記録した最初の1件)と直近を比べられるときだけ差分つきで、体脂肪率しか
-  // まだないときは直近の値だけを添える。
-  const bodyComp = computeBodyComposition_(until);
-  if (bodyComp.first && bodyComp.last && bodyComp.first.date !== bodyComp.last.date) {
-    const dFat = round1_(bodyComp.last.fat - bodyComp.first.fat);
-    const dFatStr = (dFat > 0 ? "+" : "") + dFat.toFixed(1);
-    lines.push(`体脂肪量: ${bodyComp.first.fat.toFixed(1)}kg → ${bodyComp.last.fat.toFixed(1)}kg (${dFatStr}kg)`);
-  } else if (bodyComp.last) {
-    lines.push(`体脂肪率: ${bodyComp.last.bf.toFixed(1)}%`);
-  }
-
-  // カロリーの内訳(v38)。締め日の摂取・消費とその差に加えて、記録開始からの
-  // 累計収支も添える。プロフィール未入力などで消費カロリーを計算できない場合は、
-  // この2行だけを省いて従来どおりの文面になる。
-  const dayIntake = mealEntries
-    .filter(m => m.date === until)
-    .reduce((s,m) => s + (m.calories||0), 0);
-  const targets = getTargets();
-  const weightKg = latest ? latest.weight : null;
-  if (targets && weightKg && dayIntake > 0) {
-    const dayBurn = Math.round(targets.tdee + estimateExerciseBurnForDate(until, weightKg));
-    const dayDiff = Math.round(dayIntake - dayBurn);
-    lines.push(`${dayLabel}: 摂取${Math.round(dayIntake).toLocaleString()} / 消費${dayBurn.toLocaleString()}kcal (${dayDiff >= 0 ? "+" : "−"}${Math.abs(dayDiff).toLocaleString()})`);
-  }
-  const totals = computeCalorieTotals(until);
+  const { latest, title, hashtag, until, dayLabel } = base;
+  const items = [shareHeader_(base, title) + (base.total && base.start.date !== latest.date ? `（${Math.round((new Date(latest.date) - new Date(base.start.date)) / 86400000) + 1}日目）` : "")];
+  const wp = shareWeightPair_(base);
+  items.push(wp ? shareChangeLine_("⚖️", "体重", wp, "kg") : `⚖️ 体重 ${latest.weight}kg${goals.weight ? `（目標${goals.weight}kg）` : ""}`);
+  const fp = shareFatPair_(base);
+  if (fp) items.push({ t: shareChangeLine_("🧈", "体脂肪量", fp, "kg"), p: 3 });
+  else { const bc = computeBodyComposition_(until); if (bc.last) items.push({ t: `🧈 体脂肪率 ${bc.last.bf.toFixed(1)}%`, p: 3 }); }
+  const wsp = shareWaistPair_(base);
+  if (wsp) items.push({ t: shareChangeLine_("📏", "腹囲", wsp, "cm", 0), p: 4 });
+  const totals = computeCalorieTotals(until, base.total ? null : base.periodStart);
   if (totals) {
-    // v7.23: 累計の収支を脂肪1kg=7200kcalで割った「推定の脂肪の増減」を、行の最後に添える。
     const fatKg = Math.round(totals.balance / 7200 * 10) / 10;
     const fatStr = fatKg === 0 ? "±0.0" : (fatKg > 0 ? "+" : "−") + Math.abs(fatKg).toFixed(1);
-    lines.push(`累計収支: ${totals.balance >= 0 ? "+" : "−"}${Math.abs(totals.balance).toLocaleString()}kcal (${totals.days}日)（推定脂肪${fatStr}kg）`);
+    items.push({ t: `🔥 ${base.total ? "累計" : "1週間の"}収支 ${totals.balance >= 0 ? "+" : "−"}${Math.abs(totals.balance).toLocaleString()}kcal（${totals.days}日分・推定脂肪${fatStr}kg）`, p: 1 });
   }
-
-  lines.push(hashtag);
-  const text = lines.join("\n");
-  // Xの1投稿の上限(280文字相当)に収まらなくなった場合に備え、長くなりすぎたら
-  // カロリー関連の行、それでも収まらなければ体組成の行も落として、体重の経過
-  // だけの文面に戻す(Bluesky側は300文字までとXより余裕があるので、
-  // ここで作った文章をそのまま使い回せる)。
-  if (text.length > 260) {
-    let trimmed = lines.filter(l => !/^(今日|昨日): |^累計収支: /.test(l)).join("\n");
-    if (trimmed.length > 260) {
-      trimmed = lines.filter(l => !/^(今日|昨日): |^累計収支: |^体脂肪/.test(l)).join("\n");
+  if (base.total) {
+    // 累計の投稿だけ、締め日1日分の摂取・消費も添える(1週間の投稿には入れない)。
+    const dayIntake = mealEntries.filter(m => m.date === until).reduce((s, m) => s + (m.calories || 0), 0);
+    const targets = getTargets();
+    if (targets && latest.weight && dayIntake > 0) {
+      const dayBurn = Math.round(targets.tdee + estimateExerciseBurnForDate(until, latest.weight));
+      const dayDiff = Math.round(dayIntake - dayBurn);
+      items.push({ t: `📆 ${dayLabel} 摂取${Math.round(dayIntake).toLocaleString()} / 消費${dayBurn.toLocaleString()}kcal（${dayDiff >= 0 ? "+" : "−"}${Math.abs(dayDiff).toLocaleString()}）`, p: 5 });
     }
-    return trimmed;
+  } else {
+    const sl = shareSinceLine2_(base);
+    if (sl) items.push({ t: sl, p: 2 });
   }
-  return text;
+  items.push(hashtag);
+  return shareJoin_(items);
 }
-// 体重×食事の分析バリアント(v5.11): 締め日までの7日間の食事記録から、
-// 1日あたりの平均摂取カロリーとPFCを目標と比べ、体重の動きと合わせて一言で評価する。
-// 食事を記録していない日まで「0kcal」として平均に含めると実態より少なく出るため、
-// 平均は食事を記録した日だけで割る(累計収支と同じ考え方)。
+// 体重×食事: 期間(1週間 or 累計)の1日平均の摂取とPFCを、目標と比べて一言で評価する。
+// 食事を記録していない日は平均に含めない(実態より少なく出るため)。
 function buildXShareTextMeal_(base) {
-  const { until, periodStart, periodLabel, hashtag } = base;
-  const ww = shareWeekWeight_(base);
-  const lines = [`体重×食事の振り返り 🍽️ (${periodLabel})`];
-  if (!base.total) lines.push(shareWeightLine_(ww).replace(/^体重:/, "直近1週間:"));
-  lines.push(shareSinceLine_(base));
+  const { until, periodStart, hashtag } = base;
+  const items = [shareHeader_(base, "食事の振り返り 🍽️")];
+  const wp = shareWeightPair_(base);
+  if (wp) items.push(shareChangeLine_("⚖️", "体重", wp, "kg"));
   const byDate = {};
   mealEntries.filter(m => m.date >= periodStart && m.date <= until).forEach(m => {
     const d = byDate[m.date] || (byDate[m.date] = { cal: 0, p: 0, f: 0, c: 0 });
-    d.cal += Number(m.calories) || 0;
-    d.p += Number(m.protein) || 0;
-    d.f += Number(m.fat) || 0;
-    d.c += Number(m.carb) || 0;
+    d.cal += Number(m.calories) || 0; d.p += Number(m.protein) || 0; d.f += Number(m.fat) || 0; d.c += Number(m.carb) || 0;
   });
   const days = Object.keys(byDate);
   const phrases = [];
   if (!days.length) {
-    lines.push("この期間は食事の記録がありません");
+    items.push("🍽️ この期間は食事の記録がありません");
   } else {
-    const n = days.length;
-    const sum = k => days.reduce((s, d) => s + byDate[d][k], 0);
+    const n = days.length, sum = k => days.reduce((s, d) => s + byDate[d][k], 0);
     const avg = { cal: Math.round(sum("cal") / n), p: Math.round(sum("p") / n), f: Math.round(sum("f") / n), c: Math.round(sum("c") / n) };
     const t = getTargets();
-    lines.push(`食事の記録: ${n}日 / ${base.periodDays}日`);
-    if (avg.cal > 0) lines.push(`平均摂取: ${avg.cal.toLocaleString()}kcal${t ? ` (目標${Math.round(t.targetCalories).toLocaleString()})` : ""}`);
+    if (avg.cal > 0) items.push(`🔥 1日の平均 ${avg.cal.toLocaleString()}kcal${t ? `（目標${Math.round(t.targetCalories).toLocaleString()}）` : ""}`);
     const hasPfc = avg.p + avg.f + avg.c > 0;
     if (hasPfc) {
-      const pct = (v, target) => target ? `(${Math.round(v / target * 100)}%)` : "";
-      lines.push(t
-        ? `P ${avg.p}g${pct(avg.p, t.targetProtein)} / F ${avg.f}g${pct(avg.f, t.targetFat)} / C ${avg.c}g${pct(avg.c, t.targetCarb)}`
-        : `P ${avg.p}g / F ${avg.f}g / C ${avg.c}g`);
+      const pct = (v, target) => target ? `（${Math.round(v / target * 100)}%）` : "";
+      items.push(t ? `🥩 P ${avg.p}g${pct(avg.p, t.targetProtein)} / F ${avg.f}g${pct(avg.f, t.targetFat)} / C ${avg.c}g${pct(avg.c, t.targetCarb)}` : `🥩 P ${avg.p}g / F ${avg.f}g / C ${avg.c}g`);
     }
+    items.push({ t: `📝 食事の記録 ${n}日 / ${base.periodDays}日`, p: 2 });
     if (t) {
-      if (avg.cal > 0) {
-        const r = avg.cal / t.targetCalories;
-        phrases.push(r < 0.9 ? "摂取は目標より控えめ" : r > 1.1 ? "摂取は目標よりやや多め" : "摂取カロリーはほぼ目標どおり");
-      }
+      if (avg.cal > 0) { const r = avg.cal / t.targetCalories; phrases.push(r < 0.9 ? "摂取は目標より控えめ" : r > 1.1 ? "摂取は目標よりやや多め" : "摂取はほぼ目標どおり"); }
       if (hasPfc) {
-        const ratios = [
-          { name: "たんぱく質", r: t.targetProtein ? avg.p / t.targetProtein : 1 },
-          { name: "脂質", r: t.targetFat ? avg.f / t.targetFat : 1 },
-          { name: "炭水化物", r: t.targetCarb ? avg.c / t.targetCarb : 1 },
-        ];
-        // いちばん目標から離れている栄養素を1つだけ挙げる(全部並べると長くなるため)。
+        const ratios = [{ name: "たんぱく質", r: t.targetProtein ? avg.p / t.targetProtein : 1 }, { name: "脂質", r: t.targetFat ? avg.f / t.targetFat : 1 }, { name: "炭水化物", r: t.targetCarb ? avg.c / t.targetCarb : 1 }];
         const worst = ratios.sort((a, b) => Math.abs(b.r - 1) - Math.abs(a.r - 1))[0];
-        if (worst.r < 0.85) phrases.push(`${worst.name}がやや不足`);
-        else if (worst.r > 1.2) phrases.push(`${worst.name}がやや多め`);
-        else phrases.push("PFCバランスは良好");
+        phrases.push(worst.r < 0.85 ? `${worst.name}がやや不足` : worst.r > 1.2 ? `${worst.name}がやや多め` : "PFCバランスは良好");
       }
     }
   }
-  const wp = shareWeightPhrase_(ww);
-  if (wp) phrases.push(wp);
-  if (phrases.length) lines.push(`分析: ${phrases.join("、")}`);
-  lines.push(hashtag);
-  return lines.join("\n");
+  const wph = shareWeightPhraseFromPair_(wp);
+  if (wph) phrases.push(wph);
+  if (phrases.length) items.push({ t: `💬 ${phrases.join("、")}`, p: 1 });
+  if (!base.total) { const sl = shareSinceLine2_(base); if (sl) items.push({ t: sl, p: 3 }); }
+  items.push(hashtag);
+  return shareJoin_(items);
 }
-// 体重×運動の分析バリアント(v5.11): 締め日までの7日間の運動記録(運動した日数・
-// 筋トレのセット数と部位・有酸素の時間と距離・概算の消費カロリー)を、体重の動きと
-// 合わせてまとめる。週の運動回数の目標に届いたかどうかも一言添える。
+// 体重×運動: 期間(1週間 or 累計)の運動した日数・筋トレ・有酸素・消費を、体重の動きと合わせてまとめる。
 function buildXShareTextExercise_(base) {
-  const { until, periodStart, periodLabel, hashtag, latest } = base;
-  const ww = shareWeekWeight_(base);
-  const lines = [`体重×運動の振り返り 🏋️ (${periodLabel})`];
-  if (!base.total) lines.push(shareWeightLine_(ww).replace(/^体重:/, "直近1週間:"));
-  lines.push(shareSinceLine_(base));
+  const { until, periodStart, hashtag, latest } = base;
+  const items = [shareHeader_(base, "運動の振り返り 🏋️")];
+  const wp = shareWeightPair_(base);
+  if (wp) items.push(shareChangeLine_("⚖️", "体重", wp, "kg"));
   const inPeriod = entries.filter(e => e.date >= periodStart && e.date <= until);
   const activeDays = new Set(inPeriod.map(e => e.date)).size;
   const phrases = [];
   if (!inPeriod.length) {
-    lines.push("この期間は運動の記録がありません");
+    items.push("🏋️ この期間は運動の記録がありません");
   } else {
-    lines.push(`運動した日: ${activeDays}日 / ${base.periodDays}日`);
+    items.push(`📅 運動した日 ${activeDays}日 / ${base.periodDays}日`);
     const strength = inPeriod.filter(e => e.type === "strength");
     if (strength.length) {
       const partCount = {};
       strength.forEach(e => { if (e.part) partCount[e.part] = (partCount[e.part] || 0) + 1; });
       const parts = Object.keys(partCount).sort((a, b) => partCount[b] - partCount[a]).slice(0, 4);
-      lines.push(`筋トレ: ${strength.length}セット${parts.length ? `(${parts.join("・")})` : ""}`);
+      items.push(`💪 筋トレ ${strength.length}セット${parts.length ? `（${parts.join("・")}）` : ""}`);
     }
     const cardio = inPeriod.filter(e => e.type === "cardio");
     if (cardio.length) {
       const minutes = cardio.reduce((s, e) => s + (Number(e.minutes) || 0), 0);
       const km = cardio.reduce((s, e) => s + (Number(e.distance) || 0), 0);
-      lines.push(`有酸素: ${Math.round(minutes)}分${km > 0 ? `・${round1_(km)}km` : ""}`);
+      items.push(`🚶 有酸素 ${Math.round(minutes).toLocaleString()}分${km > 0 ? `・${round1_(km)}km` : ""}`);
     }
     let burn = 0;
     for (let i = 0; i < Math.min(base.periodDays, 400); i++) burn += estimateExerciseBurnForDate(shiftDateStr_(until, -i), latest.weight);
-    if (burn > 0) lines.push(`運動の消費: 約${Math.round(burn).toLocaleString()}kcal`);
+    if (burn > 0) items.push({ t: `🔥 運動の消費 約${Math.round(burn).toLocaleString()}kcal`, p: 2 });
     const freq = Number(goals.weeklyFreq) || 0;
     if (freq > 0 && !base.total) phrases.push(activeDays >= freq ? `週${freq}日の目標を達成` : `週${freq}日の目標まであと${freq - activeDays}日`);
-    else if (freq > 0) { const perWeek = round1_(activeDays / (base.periodDays / 7)); phrases.push(`週平均${perWeek}日(目標${freq}日)`); }
-    // 締め日にまだ運動していなくても連続記録が途切れて見えないよう、その場合は前日から数える
-    // (今日タブの🔥表示と同じ考え方)。
+    else if (freq > 0) phrases.push(`週平均${round1_(activeDays / (base.periodDays / 7))}日（目標${freq}日）`);
     const streak = calcStreak(entries, entries.some(e => e.date === until) ? until : shiftDateStr_(until, -1));
     if (streak >= 3) phrases.push(`${streak}日連続で継続中`);
   }
-  const wp = shareWeightPhrase_(ww);
-  if (wp) phrases.push(wp);
-  if (phrases.length) lines.push(`分析: ${phrases.join("、")}`);
-  lines.push(hashtag);
-  return lines.join("\n");
+  const wph = shareWeightPhraseFromPair_(wp);
+  if (wph) phrases.push(wph);
+  if (phrases.length) items.push({ t: `💬 ${phrases.join("、")}`, p: 1 });
+  if (!base.total) { const sl = shareSinceLine2_(base); if (sl) items.push({ t: sl, p: 3 }); }
+  items.push(hashtag);
+  return shareJoin_(items);
 }
-// 月間まとめ(v7.11): 前の月(または今月の昨日まで)の体重・食事・運動を1本にまとめる。毎月1日に前月分を投稿する用。
+// 月間まとめ: 前の月(または今月の昨日まで)の体重・体脂肪・食事・運動を1本に。毎月1日に前月分を投稿する用。
 function monthRange_(which) {
   const now = new Date();
-  let y = now.getFullYear(), m = now.getMonth() + 1;   // 今月
+  let y = now.getFullYear(), m = now.getMonth() + 1;
   if (which === "last") { m -= 1; if (m === 0) { m = 12; y -= 1; } }
   const first = `${y}-${String(m).padStart(2, "0")}-01`;
   const lastDay = new Date(y, m, 0).getDate();
@@ -5328,29 +5332,34 @@ function buildXShareTextMonth_() {
   const r = monthRange_(shareMonth);
   const base = buildXShareBase_(r.end);
   if (!base) return null;
-  const { sortedAsc, hashtag } = base;
-  const inMonth = sortedAsc.filter(w => w.date >= r.first && w.date <= r.end);
-  const before = [...sortedAsc].reverse().find(w => w.date < r.first);
-  const lines = [`${r.m}月のまとめ 📅`];
-  if (inMonth.length) {
-    const from = before || inMonth[0], to = inMonth[inMonth.length - 1];
-    if (from.date !== to.date) {
-      const d = round1_(to.weight - from.weight);
-      lines.push(`${r.m}月の体重: ${from.weight}kg → ${to.weight}kg (${(d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(1)}kg)`);
-    } else lines.push(`${r.m}月の体重: ${to.weight}kg`);
-  }
-  lines.push(shareSinceLine_(base));
+  const items = [`${r.m}月のまとめ 📅 ${shortMD_(r.first)}〜${shortMD_(r.end)}`];
+  const wasc = base.sortedAsc.map(w => ({ date: w.date, value: w.weight }));
+  const wp = pairRange_(wasc, r.first, r.end);
+  const lastIn = wasc.filter(w => w.date >= r.first && w.date <= r.end).pop();
+  items.push(wp ? shareChangeLine_("⚖️", "体重", wp, "kg") : (lastIn ? `⚖️ 体重 ${lastIn.value}kg` : null));
+  const fasc = computeBodyComposition_(r.end).withBf.map(w => ({ date: w.date, value: Math.round(w.weight * w.bodyFat / 100 * 10) / 10 }));
+  const fp = pairRange_(fasc, r.first, r.end);
+  if (fp) items.push({ t: shareChangeLine_("🧈", "体脂肪量", fp, "kg"), p: 3 });
+  const sasc = weightEntries.filter(w => w.waist > 0 && w.date <= r.end && afterStatsStart_(w.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(w => ({ date: w.date, value: w.waist }));
+  const sp = pairRange_(sasc, r.first, r.end);
+  if (sp) items.push({ t: shareChangeLine_("📏", "腹囲", sp, "cm", 0), p: 4 });
   const mealDays = {};
   mealEntries.filter(m => m.date >= r.first && m.date <= r.end).forEach(m => { mealDays[m.date] = (mealDays[m.date] || 0) + (Number(m.calories) || 0); });
   const md = Object.keys(mealDays).filter(d => mealDays[d] > 0);
-  if (md.length) lines.push(`平均摂取: ${Math.round(md.reduce((a, d) => a + mealDays[d], 0) / md.length).toLocaleString()}kcal (記録${md.length}日)`);
+  if (md.length) items.push(`🍽️ 1日の平均摂取 ${Math.round(md.reduce((a, d) => a + mealDays[d], 0) / md.length).toLocaleString()}kcal（記録${md.length}日）`);
   const ex = entries.filter(e => e.date >= r.first && e.date <= r.end);
   const exDays = new Set(ex.map(e => e.date)).size;
   const sets = ex.filter(e => e.type === "strength").length;
   const mins = Math.round(ex.filter(e => e.type === "cardio").reduce((a, e) => a + (Number(e.minutes) || 0), 0));
-  if (ex.length) lines.push(`運動した日: ${exDays}日 / ${r.days}日${sets ? `・筋トレ${sets}セット` : ""}${mins ? `・有酸素${mins}分` : ""}`);
-  lines.push(hashtag);
-  return lines.join("\n");
+  if (ex.length) {
+    items.push(`📅 運動した日 ${exDays}日 / ${r.days}日`);
+    if (sets) items.push(`💪 筋トレ ${sets}セット`);
+    if (mins) items.push(`🚶 有酸素 ${mins.toLocaleString()}分`);
+  }
+  const sl = shareSinceLine2_(base);
+  if (sl) items.push({ t: sl, p: 2 });
+  items.push(base.hashtag);
+  return shareJoin_(items);
 }
 function buildXShareTextVariants(untilDate) {
   const base = buildXShareBase_(untilDate || shareUntilDate_());
