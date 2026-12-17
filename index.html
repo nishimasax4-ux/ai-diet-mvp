@@ -300,7 +300,7 @@ function gasConfigured() {
   return !!(gasConfig.url && /^https:\/\//.test(gasConfig.url));
 }
 // アプリのバージョン番号。更新のたびに増やし、設定タブ下部と配布zip名に表示します。
-const APP_VERSION = "v7.31";
+const APP_VERSION = "v7.34";
 
 // ストレッチタブの項目カタログ。デスクワークで座りっぱなしになりやすいことや、
 // 筋トレ後の回復ケアを踏まえて選んだ固定7項目(v5.3)が core:true の「毎日の基本セット」。
@@ -1156,6 +1156,47 @@ function calcStreak(list, startDate) {
   let streak = 0, cur = startDate ? new Date(startDate + "T00:00:00") : new Date();
   while (dateSet.has(localDateStr(cur))) { streak++; cur.setDate(cur.getDate()-1); }
   return streak;
+}
+// v7.32: 運動は「連続日数」ではなく、これまでに運動した日の累計日数で数える。
+function totalExerciseDays_() { return new Set(entries.map(e => e.date)).size; }
+// v7.32: 休んだ日も大事なので、運動した日と休んだ日を並べて数える。
+// 数える範囲は「記録開始日(なければ最初の運動の日)〜昨日(今日すでに運動していれば今日)」。今日まだ運動していなくても、休みにはまだ数えない。
+function exerciseRestCounts_(fromDate, toDate) {
+  const dates = new Set(entries.map(e => e.date));
+  const today = localDateStr();
+  const first = fromDate || (goals.statsStartDate && goals.statsStartDate <= today ? goals.statsStartDate : [...dates].sort()[0]);
+  if (!first) return { active: 0, rest: 0, total: 0 };
+  const end = toDate || (dates.has(today) ? today : yesterdayDateStr());
+  if (end < first) return { active: 0, rest: 0, total: 0 };
+  const total = Math.round((new Date(end + "T12:00:00") - new Date(first + "T12:00:00")) / 86400000) + 1;
+  let active = 0;
+  dates.forEach(d => { if (d >= first && d <= end) active++; });
+  return { active, rest: total - active, total };
+}
+// v7.32: ホーム用「今日のカロリー」。摂取・消費(基礎＋運動)・収支と、目標までの残りを出す。
+function todayCalorieCardHtml_() {
+  const today = localDateStr();
+  const intake = Math.round(mealEntries.filter(m => m.date === today).reduce((s, m) => s + (Number(m.calories) || 0), 0));
+  const tg = getTargets();
+  const latestW = [...weightEntries].sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  const burn = tg && latestW ? Math.round(tg.tdee + estimateExerciseBurnForDate(today, latestW.weight)) : null;
+  const target = tg ? Math.round(tg.targetCalories) : null;
+  const pct = target ? Math.min(100, Math.round(intake / target * 100)) : 0;
+  const over = target != null && intake > target;
+  const bal = burn != null && intake > 0 ? intake - burn : null;
+  return `<div class="card" data-tab="meals" style="cursor:pointer;">
+    <div class="between" style="margin-bottom:6px;">
+      <p class="section-title" style="margin:0;">🔥 今日のカロリー</p>
+      <span class="muted" style="font-size:11px;">食事を記録 ▸</span>
+    </div>
+    <div class="row" style="gap:6px;align-items:baseline;">
+      <span class="mono" style="font-size:28px;font-weight:700;">${intake.toLocaleString()}</span>
+      <span class="muted">kcal 摂取${target != null ? ` / 目標${target.toLocaleString()}` : ""}</span>
+    </div>
+    ${target != null ? `<div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px;"><div style="width:${pct}%;height:100%;background:${over ? "var(--coral)" : "var(--teal, #2a9d8f)"};"></div></div>
+    <p style="font-size:12.5px;margin:0;">${intake === 0 ? "まだ食事の記録がありません" : over ? `目標を ${(intake - target).toLocaleString()}kcal 超えています` : `あと ${(target - intake).toLocaleString()}kcal 食べられます`}</p>` : '<p class="muted" style="font-size:11px;margin:6px 0 0;">設定でプロフィールを入力すると、目標までの残りが出ます</p>'}
+    ${burn != null ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0;">消費(基礎＋運動) ${burn.toLocaleString()}kcal${bal != null ? ` ／ ここまでの収支 ${bal >= 0 ? "+" : "−"}${Math.abs(bal).toLocaleString()}kcal` : ""}</p>` : ""}
+  </div>`;
 }
 function last7Days() {
   const days = [];
@@ -3294,9 +3335,9 @@ function generateDailyAdvice() {
   const parts = [];
 
   // 運動の継続状況。せっかく続いている記録を具体的に褒める/まだなら軽く促す。
-  const streak = calcStreak(entries, yesterdayDateStr());
+  const streak = totalExerciseDays_();
   const thisWeek = weekBuckets(1)[0];
-  if (streak >= 3) parts.push(`${streak}日連続で運動を記録できています。この調子を続けましょう。`);
+  if (streak >= 3 && !(thisWeek && thisWeek.count === 0)) parts.push(`これまでに${streak}日、運動を記録できています。この調子で積み重ねていきましょう。`);
   else if (thisWeek && thisWeek.count === 0) parts.push("今週はまだ運動の記録がありません。軽い運動からで大丈夫なので、体を動かしてみましょう。");
   else parts.push("いつも通りのペースで大丈夫です。");
 
@@ -4698,7 +4739,7 @@ function switchTab(tab) {
 // ============ TODAY TAB ============
 function todayHtml() {
   const today = localDateStr();
-  const streak = calcStreak(entries, yesterdayDateStr());
+  const streak = totalExerciseDays_();
   const trainedDates = new Set(entries.map(e => e.date));
   const dots = last7Days().map(d => {
     const filled = trainedDates.has(localDateStr(d));
@@ -4753,6 +4794,7 @@ function todayHtml() {
       <button class="quick" data-tab="weight"><span>⚖️</span>体重</button>
       <button class="quick" data-tab="training"><span>🏋️</span>運動</button>
     </div>
+    ${todayCalorieCardHtml_()}
     <button class="btn-primary" data-action="open-post" style="width:100%;margin:-4px 0 14px;">📤 いまの経過をSNSにポスト</button>
 
     <div class="card">
@@ -4773,7 +4815,8 @@ function todayHtml() {
         <div style="flex:1;">
           <div class="row" style="gap:4px;align-items:baseline;">
             <span class="mono" style="font-size:24px;font-weight:700;">${streak}</span>
-            <span class="muted">日連続(昨日まで)</span>
+            <span class="muted">日 運動した日の累計</span>
+            ${(() => { const c = exerciseRestCounts_(); return c.total > 0 ? `<span class="muted" style="margin-left:6px;">／ 😴 休んだ日 <b class="mono">${c.rest}</b>日</span>` : ""; })()}
           </div>
           <div class="row" style="gap:8px;margin-top:6px;">${dots}</div>
         </div>
@@ -4932,6 +4975,8 @@ function mealsHtml() {
           <div style="flex:1;"><p class="muted" style="margin:0 0 4px;">炭水化物</p><p class="mono" style="margin:0;">${todayCarb.toFixed(1)}/${targets.targetCarb}g</p>${meterHtml(todayCarb, targets.targetCarb, "var(--slate)")}</div>
         </div>` : `<p class="mono" style="font-size:18px;font-weight:700;margin:0;">${todayCal} kcal</p><p class="muted" style="font-size:11px;margin:4px 0 0;">設定タブでプロフィールを入力すると目標が計算されます</p>`}
     </div>
+
+    ${todayEditCardHtml_("meal")}
 
     <details class="more"><summary>📷 写真から入力 / 🤖 PFCのAIアドバイス</summary>${photoCardHtml()}${mealAiAdviceCardHtml()}</details>`;
 }
@@ -5287,7 +5332,7 @@ function buildXShareTextExercise_(base) {
   if (!inPeriod.length) {
     items.push("🏋️ この期間は運動の記録がありません");
   } else {
-    items.push(`📅 運動した日 ${activeDays}日 / ${base.periodDays}日`);
+    items.push(`📅 運動した日 ${activeDays}日 / 休み ${Math.max(0, base.periodDays - activeDays)}日`);
     const strength = inPeriod.filter(e => e.type === "strength");
     if (strength.length) {
       const partCount = {};
@@ -5307,8 +5352,7 @@ function buildXShareTextExercise_(base) {
     const freq = Number(goals.weeklyFreq) || 0;
     if (freq > 0 && !base.total) phrases.push(activeDays >= freq ? `週${freq}日の目標を達成` : `週${freq}日の目標まであと${freq - activeDays}日`);
     else if (freq > 0) phrases.push(`週平均${round1_(activeDays / (base.periodDays / 7))}日（目標${freq}日）`);
-    const streak = calcStreak(entries, entries.some(e => e.date === until) ? until : shiftDateStr_(until, -1));
-    if (streak >= 3) phrases.push(`${streak}日連続で継続中`);
+    if (!base.total) { const c = exerciseRestCounts_(null, until); if (c.active >= 3) phrases.push(`累計${c.active}日運動・休み${c.rest}日`); }
   }
   const wph = shareWeightPhraseFromPair_(wp);
   if (wph) phrases.push(wph);
@@ -5676,6 +5720,7 @@ function trainingHtml() {
       ) : '<p class="muted" style="font-size:11px;margin:4px 0 0;">今日トレーニングを記録すると、その内容をメニューとして保存できます。</p>'}
     </div>
 
+    ${todayEditCardHtml_("training")}
     `;
 }
 // 部位ごとの実施状況の一覧(v46.12)。「どの部位をしばらくやっていないか」は
@@ -5891,6 +5936,19 @@ function estimateEntryBurn_(e, weightKg) {
   if (e.type === "strength") return STRENGTH_KCAL_PER_SET;
   const met = CARDIO_MET[e.exercise] || CARDIO_MET["その他"];
   return Math.round((met * 3.5 * (weightKg || 60) / 200) * (e.minutes || 0));
+}
+// v7.32: 入力画面の下に「今日の記録」を出し、そこから✏️で直す・🗑️で消せるようにする。
+// (履歴タブまで行かなくても、入力した直後にまちがいを直せる)
+function todayEditCardHtml_(kind) {
+  const today = localDateStr();
+  const isMeal = kind === "meal";
+  const list = isMeal ? mealEntries.filter(m => m.date === today) : entries.filter(e => e.date === today);
+  const rows = list.map(x => isMeal ? mealEntryRowHtml(x) : trainingEntryRowHtml(x)).join("");
+  return `<div class="card">
+    <p class="section-title">✏️ 今日の${isMeal ? "食事" : "運動"}を修正</p>
+    ${rows || `<p class="muted" style="font-size:11.5px;margin:0;">今日の記録はまだありません。</p>`}
+    <p class="muted" style="font-size:10.5px;margin:8px 0 0;line-height:1.6;">✏️で内容を直す、🗑️で消す。昨日以前の記録は「履歴」タブから直せます。</p>
+  </div>`;
 }
 function trainingEntryRowHtml(e) {
   const isStrength = e.type === "strength";
